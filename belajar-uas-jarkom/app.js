@@ -365,7 +365,7 @@ function renderQuestion(){
 
   if(q.type==="mcq" || q.type==="multi"){
     const items = q.o.map((o,i)=>({o,i}));
-    if(q.type==="mcq") shuffle(items);
+    if(q.type==="mcq" || q.type==="multi") shuffle(items);
     html += `<div class="opts" id="opts">`
       + items.map(({o,i})=>`
         <button class="opt ${q.type==="multi"?"multi":""}" data-i="${i}">
@@ -424,6 +424,7 @@ function renderQuestion(){
         judge(q, perfect, {hit, miss, extra, total:correctSet.size});
       };
       row.appendChild(submit);
+      row.hidden = false;
     }
   }
   else if(q.type==="num"){
