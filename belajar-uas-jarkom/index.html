@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Belajar UAS Jarkom — T9 s.d. T15</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ TOP BAR (macOS-style translucent) ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-text">Jarkom <b>UAS</b></span>
+    </div>
+    <nav class="segmented" id="tabs">
+      <button class="seg on" data-page="materi">Materi</button>
+      <button class="seg" data-page="latihan">Latihan</button>
+      <button class="seg" data-page="kuis">Kuis</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" title="Ganti tema" aria-label="Ganti tema">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     PAGE 1 — MATERI (story telling + hover cards, no-scroll)
+     ============================================================ -->
+<section class="page on" id="page-materi">
+
+  <div class="hero">
+    <p class="kicker">Jaringan Komputer · IF25-21008</p>
+    <h1>Pertemuan 9 &ndash; 15<br><span class="grad">dalam bentuk cerita</span></h1>
+    <p class="lede">Bukan daftar definisi. Setiap pertemuan diceritakan sebagai satu perjalanan
+      — mulai dari masalah nyata, lalu alat untuk menyelesaikannya. Arahkan kursor atau ketuk
+      salah satu kartu untuk membaca.</p>
+    <div class="hero-legend">
+      <span class="pill">Tap kartu → buka</span>
+      <span class="pill">Hover = intip isi</span>
+      <span class="pill">Semua bab bisa diklik</span>
+    </div>
+  </div>
+
+  <!-- grid kartu pertemuan -->
+  <div class="deck" id="deck"></div>
+
+  <!-- panel bacaan -->
+  <div class="reader" id="reader" hidden>
+    <div class="reader-bar">
+      <button class="icon-btn ghost" id="readerBack" aria-label="Kembali">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="reader-title" id="readerTitle">—</div>
+      <button class="icon-btn ghost" id="readerNext" aria-label="Pertemuan berikutnya">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="reader-body" id="readerBody"></div>
+  </div>
+
+</section>
+
+<!-- ============================================================
+     PAGE 2 — LATIHAN
+     ============================================================ -->
+<section class="page" id="page-latihan">
+  <div class="hero small">
+    <h1>Latihan <span class="grad">per soal</span></h1>
+    <p class="lede">Semua soal dibuka satu per satu, lengkap dengan pembahasannya.
+      Coba pikirkan dulu sebelum membuka jawaban.</p>
+    <div class="hero-legend">
+      <div class="chips" id="latihanFilter"></div>
+    </div>
+  </div>
+  <div id="latihanList" class="stack"></div>
+</section>
+
+<!-- ============================================================
+     PAGE 3 — KUIS
+     ============================================================ -->
+<section class="page" id="page-kuis">
+  <div class="hero small">
+    <h1>Kuis <span class="grad">interaktif</span></h1>
+    <p class="lede">50 soal gabungan — HOTS, pilih-semua-benar, isian angka, dan hitungan bertahap.
+      Tanpa batas waktu. Boleh loncat ke soal mana pun lewat panel di kanan, cek jawaban
+      kapan saja, dan lihat rekap nilai tiap materi di akhir.</p>
+  </div>
+
+  <div class="quiz-shell">
+    <!-- start screen -->
+    <div class="panel" id="quizStart">
+      <h2>Mulai kuis</h2>
+      <p class="mut">Pilih cakupan materi. Pilih jawaban lalu tekan <b>Periksa jawaban</b> atau <b>Cocokkan jawaban</b> untuk melihat pembahasan.</p>
+      <div class="chips" id="kuisFilter"></div>
+      <div class="quiz-opts">
+        <label class="switch">
+          <input type="checkbox" id="quizShuffle" checked>
+          <span class="slider"></span>
+          <span>Acak urutan soal</span>
+        </label>
+      </div>
+      <button class="btn primary wide" id="quizBegin">Mulai Kuis</button>
+      <p class="mut tiny" id="quizCount"></p>
+    </div>
+
+    <!-- running -->
+    <div class="quiz-run" id="quizRun" hidden>
+      <div class="panel quiz-main">
+        <div class="quiz-head">
+          <div class="prog"><div class="prog-fill" id="progFill"></div></div>
+          <div class="quiz-meta">
+            <span id="quizPos">Soal 1 / 50</span>
+            <button class="btn ghost sm" id="quizRevealBtn" title="Tampilkan jawaban tanpa menjawab">Cek jawaban</button>
+          </div>
+        </div>
+        <div id="quizBody"></div>
+      </div>
+
+      <!-- panel soal di kanan -->
+      <aside class="panel quiz-side" id="quizSide">
+        <div class="side-head">
+          <h3>Navigasi soal</h3>
+          <span class="side-count" id="sideCount">0 / 50</span>
+        </div>
+        <div class="side-grid" id="sideGrid"></div>
+        <div class="side-legend">
+          <span><i class="lg lg-cur"></i>Soal ini</span>
+          <span><i class="lg lg-done"></i>Sudah dikerjakan</span>
+          <span><i class="lg lg-open"></i>Belum</span>
+          <span><i class="lg lg-bad"></i>Belum tepat</span>
+        </div>
+        <div class="side-stats" id="sideStats"></div>
+      </aside>
+    </div>
+
+    <!-- result -->
+    <div class="panel" id="quizResult" hidden>
+      <h2 id="resTitle">Selesai</h2>
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120" width="140" height="140">
+          <circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="score-txt"><b id="resScore">0</b><small id="resPct">0%</small></div>
+      </div>
+      <p class="mut center" id="resNote"></p>
+
+      <section class="res-topics">
+        <h3>Per materi</h3>
+        <div class="res-topic-list" id="resTopics"></div>
+        <div class="res-advice" id="resAdvice"></div>
+      </section>
+
+      <div class="res-list" id="resList"></div>
+      <div class="row">
+        <button class="btn primary" id="quizAgain">Ulangi</button>
+        <button class="btn" id="quizWrongOnly">Ulangi yang salah</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p>Dibuat untuk UAS Jaringan Komputer · IF25-21008 · ITERA</p>
+</footer>
+
+<script src="materi.js"></script>
+<script src="soal.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
