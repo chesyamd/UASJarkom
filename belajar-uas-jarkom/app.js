@@ -321,8 +321,7 @@ function gotoQuestion(i){
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
-/* keyboard: 1–9 pilih opsi (mcq: langsung jawab, multi: toggle lalu Enter),
-   Enter = lanjut ke soal berikutnya */
+/* keyboard: 1–9 pilih opsi, Enter = periksa jawaban / lanjut ke soal berikutnya */
 document.addEventListener("keydown", e=>{
   if(kuisRun.hidden) return;
   const tag = (e.target.tagName || "").toLowerCase();
@@ -338,9 +337,9 @@ document.addEventListener("keydown", e=>{
     if(isInput) return; // input sudah punya handler sendiri
     const buttons = $$("#afterRow button");
     const nxt = buttons[buttons.length - 1];
-    // kalau masih belum dijawab: untuk multi, Enter = "Cocokkan"
-    const submit = buttons.find(b=> b.textContent.includes("Cocokkan"));
-    if(submit && !submit.disabled){ submit.click(); return; }
+    // kalau masih belum dijawab: Enter = tombol periksa (Periksa / Cocokkan)
+    const submit = buttons.find(b=> b.id !== "nextQBtn" && !b.disabled);
+    if(submit){ submit.click(); return; }
     if(nxt) nxt.click();
   }
   /* panah kiri/kanan: pindah soal */
@@ -378,37 +377,34 @@ function renderQuestion(){
     quizBody.innerHTML = html;
 
     const opts = $$("#opts .opt");
-    if(q.type==="mcq"){
-      opts.forEach(btn=>{
-        btn.onclick = ()=>{
-          opts.forEach(b=>b.disabled = true);
-          const picked = +btn.dataset.i;
-          const correctIdx = findMcqAnswer(q);
-          opts.forEach(b=>{
-            if(+b.dataset.i === correctIdx) b.classList.add("correct");
-            else if(+b.dataset.i === picked) b.classList.add("wrong");
-          });
-          const ok = picked === correctIdx;
-          judge(q, ok);
-        };
-      });
-    } else {
-      // multi-select: pilih beberapa lalu tekan "Cocokkan"
-      let chosen = new Set();
-      opts.forEach(btn=>{
-        btn.onclick = ()=>{
-          const i = +btn.dataset.i;
+    const isMulti = q.type === "multi";
+    // pilih dulu (MCQ: satu pilihan, multi: toggle), lalu tekan tombol periksa
+    let chosen = new Set();
+    opts.forEach(btn=>{
+      btn.onclick = ()=>{
+        const i = +btn.dataset.i;
+        if(isMulti){
           if(chosen.has(i)){ chosen.delete(i); btn.classList.remove("sel"); }
           else { chosen.add(i); btn.classList.add("sel"); }
-        };
-      });
-      const row = $("#afterRow");
-      const submit = document.createElement("button");
-      submit.className = "btn primary";
-      submit.textContent = "Cocokkan jawaban";
-      submit.onclick = ()=>{
-        opts.forEach(b=>b.disabled = true);
-        submit.disabled = true;
+        } else {
+          chosen.clear();
+          opts.forEach(b=>b.classList.remove("sel"));
+          chosen.add(i); btn.classList.add("sel");
+        }
+        const sub = $("#checkBtn");
+        if(sub) sub.disabled = chosen.size === 0;
+      };
+    });
+    const row = $("#afterRow");
+    const submit = document.createElement("button");
+    submit.className = "btn primary";
+    submit.id = "checkBtn";
+    submit.textContent = isMulti ? "Cocokkan jawaban" : "Periksa jawaban";
+    submit.disabled = true;
+    submit.onclick = ()=>{
+      opts.forEach(b=>b.disabled = true);
+      submit.disabled = true;
+      if(isMulti){
         const correctSet = new Set(q.ansIdx || correctIndices(q));
         // tandai
         opts.forEach(b=>{
@@ -422,10 +418,19 @@ function renderQuestion(){
         chosen.forEach(i=>{ if(!correctSet.has(i)) extra++; });
         const perfect = hit === correctSet.size && extra === 0;
         judge(q, perfect, {hit, miss, extra, total:correctSet.size});
-      };
-      row.appendChild(submit);
-      row.hidden = false;
-    }
+      } else {
+        const picked = [...chosen][0];
+        const correctIdx = findMcqAnswer(q);
+        opts.forEach(b=>{
+          const i = +b.dataset.i;
+          if(i === correctIdx) b.classList.add("correct");
+          else if(i === picked) b.classList.add("wrong");
+        });
+        judge(q, picked === correctIdx, {picked});
+      }
+    };
+    row.appendChild(submit);
+    row.hidden = false;
   }
   else if(q.type==="num"){
     html += `<div class="input-row">
@@ -489,7 +494,10 @@ function restoreAnswered(q, prev){
   opts.forEach(b=>{
     b.disabled = true;
     const i = +b.dataset.i;
-    if(q.type==="mcq" && i === findMcqAnswer(q)) b.classList.add("correct");
+    if(q.type==="mcq"){
+      if(i === findMcqAnswer(q)) b.classList.add("correct");
+      else if(prev.info && prev.info.picked === i) b.classList.add("wrong");
+    }
     if(q.type==="multi" && (q.ansIdx||[]).includes(i)) b.classList.add("correct");
   });
   if(q.type==="num"){
